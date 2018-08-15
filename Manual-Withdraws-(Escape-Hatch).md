@@ -18,7 +18,7 @@ _Note: This means you will need to wait a minimum of **7 days** before you can m
 **Cancellation of existing offers**
 1. Find the offer hash of the offer you want to cancel
    _- Note: The smart contract only recognises offers (individual offers made by a maker) and do not have information on orders_
-2. Announce a cancellation of the order by calling the smart contract
+2. Announce a cancellation of the offer by calling the smart contract
 3. Wait 7 days
 4. Do a cancellation transaction to cancel offer and restore funds to contract balance to withdraw
 5. Start withdrawal by following the manual withdraw steps above
