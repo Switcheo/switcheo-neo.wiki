@@ -15,9 +15,10 @@ _Note: This means you will need to wait a minimum of **7 days** before you can m
 4. Do Step 2 withdrawal transaction to withdraw from contract
 5. Funds that were in the contract balance should be in your wallet
 
-**Cancellation of existing orders**
-1. Find the order hash of the order you want to cancel
+**Cancellation of existing offers**
+1. Find the offer hash of the offer you want to cancel
+   _- Note: The smart contract only recognises offers (individual offers made by a maker) and do not have information on orders_
 2. Announce a cancellation of the order by calling the smart contract
 3. Wait 7 days
-4. Do a cancellation transaction to cancel order and restore funds to contract balance to withdraw
+4. Do a cancellation transaction to cancel offer and restore funds to contract balance to withdraw
 5. Start withdrawal by following the manual withdraw steps above
