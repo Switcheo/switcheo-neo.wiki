@@ -77,7 +77,7 @@ This means users will need to wait for the delay to finish before manual withdra
         - withdrawer
 5. Assets will be withdrawn to wallet after the transactions are committed
 
-## Cancellation of existing offers
+## Manual Offer Cancellation
 
 1. Find the offer hash of the offer you want to cancel
     - _Note: The smart contract only recognises offers (individual offers made by a maker) and do not have information on orders_
