@@ -1,50 +1,47 @@
 # Preface
 
-Manual withdraws should only be used as a **last resort** to retrieve funds from the smart contract in the event that Switcheo is [FUBAR](https://en.wikipedia.org/wiki/List_of_military_slang_terms#FUBAR). It is not for the faint hearted and requires expertise in understanding how to create, form and broadcast a NEO transaction.
+Manual withdraws should only be used as a **last resort** to retrieve funds directly from the smart contract in the event that the Switcheo Exchange API is [FUBAR](https://en.wikipedia.org/wiki/List_of_military_slang_terms#FUBAR). It is not meant for everyday use, and is not for the faint hearted. Manual withdraws from the exchange smart contract requires understanding and some expertise on how to construct and broadcast a NEO transaction on the blockchain directly.
 
 With the advent of V2 contract the order books are now managed in an off-chain service. This off-chain service helps us to verify that the transaction that are queued to be broadcasted can be broadcasted perfectly onto the blockchain at a future time.
 
-To provide instantaneous transactions and prevent our off-chain service from having inaccurate contract balances, we implemented a buffer time (currently set to 7 days) before any announced actions can be done.
+To provide instantaneous transactions and prevent our off-chain service from having inaccurate contract balances, there is a buffer time (currently set to 7 days) before any actions can be fully executed.
 
-This means you will need to wait for the buffer time to be up before you can manually withdraw your contract balance. However, it does **NOT** mean that the Switcheo Team will at any point have custody of any funds and all funds are ultimately secured by the blockchain.
+This means users will need to wait for the delay to finish before manual withdraw can be completed. However, it does *not* mean that Switcheo Exchange has custody of user funds at any time.
 
 # Overview
 
-## Manual withdraws
+## Manual Withdrawal
 
-1. Announce a withdrawal by calling the smart contract operation: ```announceWithdraw```
-    - Transaction Type: Invocation
+1. Announce a withdrawal by calling the smart contract operation: `announceWithdraw`
     - Operation: announceWithdraw
-    - Parameters (In order):
-      - originator: Script Hash of your address
-      - assetID: Script Hash of the asset ID you wish to withdraw
-      - amountToWithdraw: the amount to withdraw (multiplied by decimal)
+    - Parameters:
+      - 0: `withdrawer` - Script hash of user's address
+      - 1: `assetID` - Script hash of the asset ID to withdraw
+      - 2: `amountToWithdraw` - Amount to withdraw (as an integer)
 2. Wait for the buffer time
-3. Perform Step 1 of the withdrawal to reserve UTXO for withdrawing by calling the smart contract operation: ```withdraw```
-    - System Assets:
-      - Transaction Type: Invocation
-      - Operation: withdraw
+3. Perform Step 1 of the withdrawal to reserve UTXO for withdrawing by calling the smart contract operation: `withdraw`.
+   The transaction is formed differently depending on whether the asset is NEO/GAS (System Asset) or a NEP-5 token.
+    - **System Assets**
+      - Operation: `withdraw`
       - Parameters: - None -
       - Attributes:
-        - 0x20: ```<withdrawer's script hash>``` // user as additional witness
-        - 0XA1: 0x50 // withdraw flag
-        - 0XA3: ```<asset's script hash>```
-        - 0xA4: ```<withdrawer's script hash>```
-      - Witnesses needed (signatures):
+        - `0x20`: `withdrawer` - Script hash of the user's address
+        - `0xa1`: `0x50` - Literal byte flag
+        - `0xa3`: `assetID` - Script hash of the asset ID to withdraw
+        - `0xa4`: `withdrawer` - Script hash of the user's address
+      - Witness `scripts` (signatures) required:
         - withdrawer
-    - NEP-5 Assets:
-      - Transaction Type: Invocation
-      - Operation: withdraw
+    - **NEP-5 Tokens**
+      - Operation: `withdraw`
       - Parameters: - None -
       - Attributes:
-        - 0x20: ```<switcheo contract's script hash>``` // contract as additional witness
-        - 0XA1: 0x50 // withdraw flag
-        - 0XA2: ```<asset's script hash>```
-        - 0xA4: ```<withdrawer's script hash>```
-      - Witnesses needed (signatures):
+        - `0x20`: `contractHash` - Script hash of the Switcheo Exchange smart contract
+        - `0xa1`: `0x50` - Literal byte flag
+        - `0xa2`: `assetID` - Script hash of the asset ID to withdraw
+        - `0xa4`: `withdrawer` - Script hash of the user's address
+      - Witness `scripts` (signatures) required:
         - withdrawer
-        - contract:
-          - ```{ invocationScript: '0000', verificationScript: '' }```
+        - contract: `{ invocationScript: '0000', verificationScript: '' }`
 4. Perform Step 2 of the withdrawal to flush the reserved UTXO by calling the same smart contract operation this time with different attributes: ```withdraw```
     - System Assets:
       - Transaction Type: Invocation
