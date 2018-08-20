@@ -1,6 +1,4 @@
-## Manual Withdraws
-
-## Preface
+# Preface
 
 Manual withdraws should only be used as a **last resort** to retrieve funds from the smart contract in the event that Switcheo is [FUBAR](https://en.wikipedia.org/wiki/List_of_military_slang_terms#FUBAR). It is not for the faint hearted and requires expertise in understanding how to create, form and broadcast a NEO transaction.
 
@@ -10,9 +8,9 @@ To provide instantaneous and prevent our off-chain service from having inaccurat
 
 This means you will need to wait for the buffer time to be up before you can manually withdraw your contract balance. However, it does **NOT** mean that the Switcheo Team will at any point have custody of any funds and all funds are ultimately secured by the blockchain.
 
-## Overview
+# Overview
 
-### Manual withdraws
+## Manual withdraws
 
 1. Announce a withdrawal by calling the smart contract operation: ```announceWithdraw```
     - Transaction Type: Invocation
@@ -87,7 +85,7 @@ This means you will need to wait for the buffer time to be up before you can man
 
 5. Funds that were in the contract balance should be in your wallet after the transactions persist
 
-### Cancellation of existing offers
+## Cancellation of existing offers
 
 1. Find the offer hash of the offer you want to cancel
     - _Note: The smart contract only recognises offers (individual offers made by a maker) and do not have information on orders_
