@@ -18,9 +18,10 @@ This means users will need to wait for the delay to finish before manual withdra
       - 0: `withdrawer` - Script hash of user's address
       - 1: `assetID` - Script hash of the asset ID to withdraw
       - 2: `amountToWithdraw` - Amount to withdraw (as an integer)
-2. Wait for the buffer time
-3. Perform Step 1 of the withdrawal to reserve UTXO for withdrawing by calling the smart contract operation: `withdraw`.
+2. Wait for the buffer time `announceDelay`
+3. Reserve UTXOs for withdrawal by calling the smart contract operation: `withdraw`.
    The transaction is formed differently depending on whether the asset is NEO/GAS (System Asset) or a NEP-5 token.
+   Note the difference in `0xa2` vs `0xa3`, as well as the value for `0x20`, and witness scripts required.
     - **System Assets**
       - Operation: `withdraw`
       - Parameters: - None -
@@ -42,64 +43,54 @@ This means users will need to wait for the delay to finish before manual withdra
       - Witness `scripts` (signatures) required:
         - withdrawer
         - contract: `{ invocationScript: '0000', verificationScript: '' }`
-4. Perform Step 2 of the withdrawal to flush the reserved UTXO by calling the same smart contract operation this time with different attributes: ```withdraw```
+4. Complete withdrawal with the reserved UTXO by calling the `withdraw` operation again. Note the different flag on `0xa3`.
     - System Assets:
-      - Transaction Type: Invocation
-      - Operation: withdraw
+      - Operation: `withdraw`
       - Parameters: - None -
       - Attributes:
-        - 0x20: ```<switcheo contract's script hash>``` // contract as additional witness
-        - 0XA1: 0x51 // complete withdraw flag
-        - 0XA3: ```<asset's script hash>```
-        - 0xA4: ```<withdrawer's script hash>```
+        - `0x20`: `withdrawer` - Script hash of the user's address
+        - `0xa1`: `0x51` - Literal byte flag
+        - `0xa3`: `assetID` - Script hash of the asset ID to withdraw
+        - `0xa4`: `withdrawer` - Script hash of the user's address
       - Witnesses needed (signatures):
         - withdrawer
-        - contract:
-          - ```{ invocationScript: '0000', verificationScript: '' }```
-    - NEP-5 Assets:
-      - Transaction Type: Invocation
-      - Operation: withdraw
+        - contract: `{ invocationScript: '0000', verificationScript: '' }`
+    - NEP-5 Tokens:
+      - Operation: `withdraw`
       - Parameters: - None -
       - Attributes:
-        - 0x20: ```<switcheo contract's script hash>``` // contract as additional witness
-        - 0XA1: 0x51 // complete withdraw flag
-        - 0XA2: ```<asset's script hash>```
-        - 0xA4: ```<withdrawer's script hash>```
+        - `0x20`: `contractHash` - Script hash of the Switcheo Exchange smart contract
+        - `0xa1`: `0x51` - Literal byte flag
+        - `0xa2`: `assetID` - Script hash of the asset ID to withdraw
+        - `0xa4`: `withdrawer` - Script hash of the user's address
       - Witnesses needed (signatures):
         - withdrawer
-        - contract:
-          - ```{ invocationScript: '0000', verificationScript: '' }```
-    - New style NEP-5 Assets:
-      - Transaction Type: Invocation
-      - Operation: withdraw
+        - contract: `{ invocationScript: '0000', verificationScript: '' }`
+    - New NEP-5 Tokens (that do not require contract signature):
+      - Operation: `withdraw`
       - Parameters: - None -
       - Attributes:
-        - 0XA1: 0x51 // complete withdraw flag
-        - 0XA2: ```<asset's script hash>```
-        - 0xA4: ```<withdrawer's script hash>```
+        - `0xa1`: `0x51` - Literal byte flag
+        - `0xa2`: `assetID` - Script hash of the asset ID to withdraw
+        - `0xa4`: `withdrawer` - Script hash of the user's address
       - Witnesses needed (signatures):
         - withdrawer
-
-5. Funds that were in the contract balance should be in your wallet after the transactions persist
+5. Assets will be withdrawn to wallet after the transactions are committed
 
 ## Cancellation of existing offers
 
 1. Find the offer hash of the offer you want to cancel
     - _Note: The smart contract only recognises offers (individual offers made by a maker) and do not have information on orders_
-    - Find your offerhash via your transaction history which contains information of the offers you made on the blockchain via ```makeOffer```
-2. Announce a cancellation of the offer by calling the smart contract operation: ```announceCancel```
-    - Transaction Type: Invocation
-    - Operation: announceCancel
-    - Parameters (In order):
-      - originator: ```<withdrawer's script hash>```
-      - assetID: ```<asset's script hash>```
-      - amountToWithdraw: the amount to withdraw (multiplied by decimal)
+    - Find your offerhash via your transaction history which contains information of the offers you made on the blockchain via `makeOffer`
+2. Announce a cancellation of the offer by calling the smart contract operation: `announceCancel`
+    - Operation: `announceCancel`
+    - Parameters:
+      - 0: `offerHash`: Offer hash of the offer to cancel
     - Attributes: - None -
 1. Wait for the buffer time
-2. Do a cancellation transaction to cancel offer by calling the smart contract operation: ```cancelOffer```
-    - Transaction Type: Invocation
-    - Operation: cancelOffer
+2. Do a cancellation transaction to cancel offer by calling the smart contract operation: `cancelOffer`
+    - Operation: `cancelOffer`
     - Parameters:
-      - offerHash: Offer Hash of your offer
+      - 0: `offerHash`: Offer hash of the offer to cancel
     - Attributes:  - None -
-3. Funds should appear in your contract balance and your can start  the withdrawal process by following the manual withdraw steps above
+3. Funds will be moved back to the contract balance and the withdrawal process can be done by following the manual withdraw steps in the preceding section
