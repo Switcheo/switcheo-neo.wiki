@@ -52,7 +52,7 @@ This means users will need to wait for the delay to finish before manual withdra
         - `0xa1`: `0x51` - Literal byte flag
         - `0xa3`: `assetID` - Script hash of the asset ID to withdraw
         - `0xa4`: `withdrawer` - Script hash of the user's address
-      - Witnesses needed (signatures):
+      - Witness `scripts` (signatures) required:
         - withdrawer
         - contract: `{ invocationScript: '0000', verificationScript: '' }`
     - NEP-5 Tokens:
@@ -63,7 +63,7 @@ This means users will need to wait for the delay to finish before manual withdra
         - `0xa1`: `0x51` - Literal byte flag
         - `0xa2`: `assetID` - Script hash of the asset ID to withdraw
         - `0xa4`: `withdrawer` - Script hash of the user's address
-      - Witnesses needed (signatures):
+      - Witness `scripts` (signatures) required:
         - withdrawer
         - contract: `{ invocationScript: '0000', verificationScript: '' }`
     - New NEP-5 Tokens (that do not require contract signature):
@@ -73,7 +73,7 @@ This means users will need to wait for the delay to finish before manual withdra
         - `0xa1`: `0x51` - Literal byte flag
         - `0xa2`: `assetID` - Script hash of the asset ID to withdraw
         - `0xa4`: `withdrawer` - Script hash of the user's address
-      - Witnesses needed (signatures):
+      - Witness `scripts` (signatures) required:
         - withdrawer
 5. Assets will be withdrawn to wallet after the transactions are committed
 
@@ -87,10 +87,14 @@ This means users will need to wait for the delay to finish before manual withdra
     - Parameters:
       - 0: `offerHash`: Offer hash of the offer to cancel
     - Attributes: - None -
+    - Witness `scripts` (signatures) required:
+      - withdrawer
 1. Wait for the buffer time
 2. Do a cancellation transaction to cancel offer by calling the smart contract operation: `cancelOffer`
     - Operation: `cancelOffer`
     - Parameters:
       - 0: `offerHash`: Offer hash of the offer to cancel
     - Attributes:  - None -
+    - Witness `scripts` (signatures) required:
+      - withdrawer
 3. Funds will be moved back to the contract balance and the withdrawal process can be done by following the manual withdraw steps in the preceding section
