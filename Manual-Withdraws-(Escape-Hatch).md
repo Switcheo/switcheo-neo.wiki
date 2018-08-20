@@ -4,7 +4,7 @@ Manual withdraws should only be used as a **last resort** to retrieve funds from
 
 With the advent of V2 contract the order books are now managed in an off-chain service. This off-chain service helps us to verify that the transaction that are queued to be broadcasted can be broadcasted perfectly onto the blockchain at a future time.
 
-To provide instantaneous and prevent our off-chain service from having inaccurate contract balances, we implemented a buffer time (currently set to 7 days) before any announced actions can be done.
+To provide instantaneous transactions and prevent our off-chain service from having inaccurate contract balances, we implemented a buffer time (currently set to 7 days) before any announced actions can be done.
 
 This means you will need to wait for the buffer time to be up before you can manually withdraw your contract balance. However, it does **NOT** mean that the Switcheo Team will at any point have custody of any funds and all funds are ultimately secured by the blockchain.
 
