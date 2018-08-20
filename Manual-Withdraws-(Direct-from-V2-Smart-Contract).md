@@ -81,7 +81,7 @@ This means users will need to wait for the delay to finish before manual withdra
 
 1. Find the offer hash of the offer you want to cancel
     - _Note: The smart contract only recognises offers (individual offers made by a maker) and do not have information on orders_
-    - Find your offerhash via your transaction history which contains information of the offers you made on the blockchain via `makeOffer`
+    - Find the hash of the offer to cancel via your transaction history which contains information of the offers you made on the blockchain via `makeOffer`
 2. Announce a cancellation of the offer by calling the smart contract operation: `announceCancel`
     - Operation: `announceCancel`
     - Parameters:
